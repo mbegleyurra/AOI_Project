@@ -1,0 +1,12 @@
+aoi\client\ProbeClient.class
+aoi\client\SpectatorProbe.class
+aoi\client\Connection.class
+aoi\client\SpectatorConnection.class
+aoi\client\Connection$Snapshot.class
+aoi\client\ObserverApp$1.class
+aoi\client\SpectatorConnection$ObstacleMap.class
+aoi\client\ClientApp$1.class
+aoi\client\ObserverApp.class
+aoi\client\SpectatorConnection$FullSnapshot.class
+aoi\client\ClientApp.class
+aoi\client\SpectatorDetailProbe.class
