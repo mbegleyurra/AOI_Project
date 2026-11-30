@@ -6,10 +6,16 @@ import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -24,6 +30,7 @@ public final class GameServer {
     private final InterestManager interest;
     private final int port;
     private final int spectatorPort;
+    private final String bindHost;
     private final List<ClientConn> clients = new CopyOnWriteArrayList<>();
     private final List<SpectatorConn> spectators = new CopyOnWriteArrayList<>();
 
@@ -37,15 +44,55 @@ public final class GameServer {
 
     /** spectatorPort <= 0 disables the spectator listener. */
     public GameServer(World world, InterestManager interest, int port, int spectatorPort) {
+        this(world, interest, port, spectatorPort, "0.0.0.0");
+    }
+
+    /** bindHost "0.0.0.0" (default) accepts connections on every interface, so other machines can connect. */
+    public GameServer(World world, InterestManager interest, int port, int spectatorPort, String bindHost) {
         this.world = world;
         this.interest = interest;
         this.port = port;
         this.spectatorPort = spectatorPort;
+        this.bindHost = bindHost;
+    }
+
+    private ServerSocket bind(int p) throws IOException {
+        ServerSocket s = new ServerSocket();
+        s.setReuseAddress(true);
+        s.bind(new InetSocketAddress(InetAddress.getByName(bindHost), p));
+        return s;
+    }
+
+    /** Non-loopback IPv4 addresses of this machine (what a player on the same LAN connects to). */
+    public static List<String> localAddresses() {
+        List<String> out = new ArrayList<>();
+        try {
+            for (NetworkInterface ni : java.util.Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) {
+                    continue;
+                }
+                for (InetAddress a : java.util.Collections.list(ni.getInetAddresses())) {
+                    if (a instanceof Inet4Address) {
+                        out.add(a.getHostAddress() + " (" + ni.getName() + ")");
+                    }
+                }
+            }
+        } catch (IOException ignored) {
+            // no interface list; caller prints what it has
+        }
+        return out;
     }
 
     public void start() throws IOException {
-        ServerSocket ss = new ServerSocket(port);
-        System.out.println("Server listening on " + port + ", algorithm " + interest.name());
+        ServerSocket ss = bind(port);
+        System.out.println("Server listening on " + bindHost + ":" + ss.getLocalPort() + ", algorithm " + interest.name());
+        for (String a : localAddresses()) {
+            System.out.println("  players connect with: --host " + a.substring(0, a.indexOf(' ')) + " --port "
+                    + ss.getLocalPort() + "   " + a.substring(a.indexOf(' ') + 1));
+        }
+        System.out.println("  over the internet: forward TCP " + ss.getLocalPort()
+                + (spectatorPort > 0 ? " (and " + spectatorPort + " for spectator/view tools)" : "")
+                + " on your router to this machine and give players your public IP");
 
         Thread acceptor = new Thread(() -> {
             while (!ss.isClosed()) {
@@ -64,7 +111,7 @@ public final class GameServer {
         acceptor.start();
 
         if (spectatorPort > 0) {
-            ServerSocket sss = new ServerSocket(spectatorPort);
+            ServerSocket sss = bind(spectatorPort);
             System.out.println("Spectator port " + spectatorPort + " (full unfiltered world)");
             Thread specAcceptor = new Thread(() -> {
                 while (!sss.isClosed()) {
@@ -318,6 +365,14 @@ public final class GameServer {
         private volatile boolean dead;
         /** Ids sent to this player in the most recent snapshot (read by the spectator broadcast, same tick thread). */
         private volatile int[] lastVisible;
+        /** Set once this player sent REQUEST_TIMESTAMPS; it then gets a TIMESTAMP before every SNAPSHOT. */
+        private volatile boolean timestamps;
+        /** Set once this player sent REQUEST_REVEALS; it then gets a REVEAL before a SNAPSHOT that adds entities. */
+        private volatile boolean reveals;
+        /** Tick-thread state for reveals: false until the first tick after the request has seeded the sets. */
+        private boolean revealsPrimed;
+        private Set<Integer> prevSent = new HashSet<>();
+        private Set<Integer> prevSeen = new HashSet<>();
 
         ClientConn(Socket socket) throws IOException {
             this.socket = socket;
@@ -345,6 +400,17 @@ public final class GameServer {
                             float dx = in.readFloat();
                             float dy = in.readFloat();
                             world.setPlayerVelocity(avatar, dx, dy);
+                        } else if (type == Protocol.REQUEST_TIMESTAMPS) {
+                            timestamps = true;
+                        } else if (type == Protocol.REQUEST_REVEALS) {
+                            reveals = true;
+                        } else if (type == Protocol.PING) {
+                            long t0 = in.readLong();
+                            long t1 = Protocol.monoEpochMicros();
+                            synchronized (out) {
+                                Protocol.writePong(out, t0, t1, Protocol.monoEpochMicros());
+                                out.flush();
+                            }
                         }
                     }
                 } catch (IOException ignored) {
@@ -363,12 +429,21 @@ public final class GameServer {
             }
             try {
                 List<Entity> visible = interest.visibleTo(avatar, world.all());
+                long decisionMicros = Protocol.monoEpochMicros();
                 int[] ids = new int[visible.size()];
                 for (int i = 0; i < ids.length; i++) {
                     ids[i] = visible.get(i).id;
                 }
                 lastVisible = ids;
+                List<Protocol.RevealRecord> revealed = reveals ? trackReveals(visible) : null;
                 synchronized (out) {
+                    if (timestamps) {
+                        Protocol.writeTimestamp(out, tick, Protocol.nowEpochMicros());
+                    }
+                    if (revealed != null && !revealed.isEmpty()) {
+                        Protocol.writeReveal(out, new Protocol.Reveal(tick, decisionMicros, Protocol.monoEpochMicros(),
+                                revealed.toArray(new Protocol.RevealRecord[0])));
+                    }
                     out.writeByte(Protocol.SNAPSHOT);
                     out.writeInt(tick);
                     out.writeInt(visible.size());
@@ -384,6 +459,50 @@ public final class GameServer {
             } catch (IOException e) {
                 close();
             }
+        }
+
+        /**
+         * Entities this snapshot adds (withheld -> sent) and entities that just became geometrically visible
+         * (radius + line of sight) while already held. The first call only seeds the state.
+         */
+        private List<Protocol.RevealRecord> trackReveals(List<Entity> visible) {
+            Set<Integer> sent = new HashSet<>();
+            for (Entity e : visible) {
+                sent.add(e.id);
+            }
+            Obstacles obs = world.getObstacles();
+            double r2 = interest.radius() * interest.radius();
+            Set<Integer> seen = new HashSet<>();
+            List<Protocol.RevealRecord> out = new ArrayList<>();
+            for (Entity e : world.all()) {
+                if (e.id == avatar.id) {
+                    continue;
+                }
+                double dx = e.x - avatar.x;
+                double dy = e.y - avatar.y;
+                double d2 = dx * dx + dy * dy;
+                boolean geometric = d2 <= r2 && (obs == null || obs.lineOfSight(avatar.x, avatar.y, e.x, e.y));
+                if (geometric) {
+                    seen.add(e.id);
+                }
+                if (!revealsPrimed) {
+                    continue;
+                }
+                byte kind;
+                if (sent.contains(e.id) && !prevSent.contains(e.id)) {
+                    kind = Protocol.REVEAL_WITHHELD;
+                } else if (geometric && !prevSeen.contains(e.id) && prevSent.contains(e.id)) {
+                    kind = Protocol.REVEAL_PREKNOWN;
+                } else {
+                    continue;
+                }
+                out.add(new Protocol.RevealRecord(e.id, kind, (float) e.x, (float) e.y, (float) e.vx, (float) e.vy,
+                        (float) Math.sqrt(d2)));
+            }
+            revealsPrimed = true;
+            prevSent = sent;
+            prevSeen = seen;
+            return out;
         }
 
         void close() {

@@ -1,0 +1,13 @@
+connected to 10.0.2.15:7790 as player 301  radius=150.0  real network only
+snapshots=442 pongs=200 reveals(withheld->sent)=167 preknown(became visible, already held)=35 skipped(no clock yet)=0
+clock offset estimate (server - client) = 0.043 ms
+metric                  count       min      mean       p50       p95       max
+rtt_ms                    200     0.152     0.891     0.657     1.729    10.319
+decision_to_send_ms       167     0.009     0.057     0.025     0.232     0.687
+oneway_offset_ms          167     0.191     0.868     0.473     3.462     8.965
+oneway_rtt2_ms            167     0.146     0.309     0.329     0.443     0.459
+total_offset_ms           167     0.203     0.925     0.538     3.489     8.990
+total_rtt2_ms             167     0.158     0.366     0.386     0.590     1.061
+peek_units                167     0.008     0.037     0.022     0.140     0.360
+entity_speed              167    40.000    40.000    40.000    40.000    40.000
+wrote /home/kali/Documents/AOI_Project/bench/net-latency-summary.csv and /home/kali/Documents/AOI_Project/bench/net-reveals.csv

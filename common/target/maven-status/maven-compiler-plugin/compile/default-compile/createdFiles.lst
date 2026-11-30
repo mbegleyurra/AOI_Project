@@ -1,1 +1,3 @@
-aoi\common\Protocol.class
+aoi/common/Protocol.class
+aoi/common/Protocol$RevealRecord.class
+aoi/common/Protocol$Reveal.class

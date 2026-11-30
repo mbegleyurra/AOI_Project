@@ -1,0 +1,31 @@
+== host: --algo=distance port 7790 (spectator 7791), Ctrl+C to stop
+Server listening on 0.0.0.0:7790, algorithm distance(r=150.0)
+  players connect with: --host 10.0.2.15 --port 7790   (eth0)
+  over the internet: forward TCP 7790 (and 7791 for spectator/view tools) on your router to this machine and give players your public IP
+Spectator port 7791 (full unfiltered world)
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+client 301 connected
+clients=1 spectators=0 entities=301  sent/s: entities=3 bytes=45
+clients=1 spectators=0 entities=301  sent/s: entities=60 bytes=900
+clients=1 spectators=0 entities=301  sent/s: entities=60 bytes=900
+clients=1 spectators=0 entities=301  sent/s: entities=47 bytes=744
+clients=1 spectators=0 entities=301  sent/s: entities=40 bytes=660
+clients=1 spectators=0 entities=301  sent/s: entities=110 bytes=1500
+clients=1 spectators=0 entities=301  sent/s: entities=157 bytes=2064
+clients=1 spectators=0 entities=301  sent/s: entities=130 bytes=1740
+clients=1 spectators=0 entities=301  sent/s: entities=222 bytes=2844
+clients=1 spectators=0 entities=301  sent/s: entities=278 bytes=3516
+clients=1 spectators=0 entities=301  sent/s: entities=394 bytes=4908
+clients=1 spectators=0 entities=301  sent/s: entities=392 bytes=4884
+clients=1 spectators=0 entities=301  sent/s: entities=401 bytes=4992
+clients=1 spectators=0 entities=301  sent/s: entities=407 bytes=5064
+clients=1 spectators=0 entities=301  sent/s: entities=300 bytes=3780
+clients=1 spectators=0 entities=301  sent/s: entities=388 bytes=4836
+clients=1 spectators=0 entities=301  sent/s: entities=424 bytes=5268
+clients=1 spectators=0 entities=301  sent/s: entities=463 bytes=5736
+clients=1 spectators=0 entities=301  sent/s: entities=403 bytes=5016
+clients=1 spectators=0 entities=301  sent/s: entities=441 bytes=5472
+clients=1 spectators=0 entities=301  sent/s: entities=499 bytes=6168
+clients=1 spectators=0 entities=301  sent/s: entities=483 bytes=5976
+clients=1 spectators=0 entities=301  sent/s: entities=438 bytes=5436
+client 301 disconnected
