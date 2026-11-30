@@ -47,7 +47,12 @@ import java.util.concurrent.TimeUnit;
  *   snapshot_interval_ms  gap between consecutive player snapshots
  *   snapshot_latency_ms   client clock - server TIMESTAMP clock (same machine only; includes --net-delay-ms)
  */
+
+
+
 public final class LatencyProbe {
+
+    // Handling flags
     private static String opt(String[] args, String key, String def) {
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals(key) && i + 1 < args.length) {
@@ -59,7 +64,6 @@ public final class LatencyProbe {
         }
         return def;
     }
-
     private static boolean flag(String[] args, String key) {
         for (String a : args) {
             if (a.equals(key)) {
@@ -70,6 +74,8 @@ public final class LatencyProbe {
     }
 
     public static void main(String[] args) throws Exception {
+
+        // Handling flags
         String host = opt(args, "--host", "localhost");
         int port = Integer.parseInt(opt(args, "--port", String.valueOf(Protocol.DEFAULT_PORT)));
         int sport = Integer.parseInt(opt(args, "--sport", String.valueOf(port + 1)));
@@ -82,12 +88,15 @@ public final class LatencyProbe {
         int warmup = Integer.parseInt(opt(args, "--warmup-ticks", "20"));
         String viewRadiusArg = opt(args, "--view-radius", null);
 
+        // for handling simulated delays 
         ScheduledExecutorService delayQueue = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "probe-net-delay");
             t.setDaemon(true);
             return t;
         });
+        // for measuring delay 
         LatencyTracker tracker;
+        //Initiating connection. 
         try (Connection p = new Connection(host, port); SpectatorConnection s = new SpectatorConnection(host, sport)) {
             float viewRadius = viewRadiusArg == null ? p.radius : Float.parseFloat(viewRadiusArg);
             tracker = new LatencyTracker(p.clientId, viewRadius, warmup, los);
@@ -156,6 +165,7 @@ public final class LatencyProbe {
             }
         }
 
+        // for the end-of-run report 
         List<String> rows = tracker.csvRows(label);
         System.out.println("player snapshots=" + tracker.playerSnapshots() + " spectator snapshots="
                 + tracker.spectatorSnapshots() + " warmed up=" + tracker.warmedUp()
@@ -164,6 +174,7 @@ public final class LatencyProbe {
         System.out.println("label,metric,count,mean,median,p95,max");
         rows.forEach(System.out::println);
 
+        // Saving results 
         Path path = Path.of(out);
         boolean fresh = !Files.exists(path) || Files.size(path) == 0;
         StringBuilder sb = new StringBuilder();

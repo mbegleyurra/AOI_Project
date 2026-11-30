@@ -60,6 +60,7 @@ public final class LatencyTracker {
     private int playerSnaps;
     private int specSnaps;
 
+    // Latency tracker constructor 
     public LatencyTracker(int selfId, float viewRadius, int warmupTicks, boolean los) {
         this.selfId = selfId;
         this.viewRadius = viewRadius;
@@ -72,16 +73,24 @@ public final class LatencyTracker {
         this.rects = r;
     }
 
+    // This is used to process a snapshot of the spectator point of view, which is the point of 
+    // view that has the entire worlds with no information filtered from it. 
+    // 20 ticks per second
     public synchronized void onSpectator(int tick, int[] ids, float[] xs, float[] ys, long nanos) {
+        // Ignore if this tick should have been passed already. 
         if (tick <= lastSpecTick) {
             return;
         }
         lastSpecTick = tick;
+        // Number of spectator snapshots that have been processed 
         specSnaps++;
         if (firstSpecTick < 0) {
             firstSpecTick = tick;
         }
+
+        // Filter bad samples
         updateWarmup();
+        
         boolean measuring = tick > warmupEndTick;
         if (measuring) {
             Long p = playerNanosByTick.remove(tick);

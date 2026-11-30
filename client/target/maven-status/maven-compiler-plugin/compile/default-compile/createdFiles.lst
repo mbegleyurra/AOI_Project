@@ -1,5 +1,5 @@
-aoi/client/ClientApp.class
 aoi/client/Connection.class
+aoi/client/ClientApp.class
 aoi/client/LatencyViewApp$Timed.class
 aoi/client/SpectatorProbe.class
 aoi/client/ProbeClient.class
@@ -10,15 +10,15 @@ aoi/client/LatencyTracker.class
 aoi/client/NetLatencyClient.class
 aoi/client/LatencyProbe.class
 aoi/client/SpectatorConnection.class
-aoi/client/SpectatorDetailProbe.class
 aoi/client/ClientApp$1.class
+aoi/client/SpectatorDetailProbe.class
 aoi/client/Connection$Snapshot.class
 aoi/client/Connection$NetListener.class
 aoi/client/NetLatencyMeter.class
-aoi/client/LatencyViewApp.class
 aoi/client/SpectatorConnection$FullSnapshot.class
-aoi/client/LatencyViewApp$1.class
+aoi/client/LatencyViewApp.class
 aoi/client/NetLatencyMeter$RevealSample.class
+aoi/client/LatencyViewApp$1.class
 aoi/client/Connection$IoAction.class
 aoi/client/NetLatencyMeter$Stats.class
 aoi/client/ObserverApp.class

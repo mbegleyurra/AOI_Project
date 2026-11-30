@@ -5,8 +5,8 @@ aoi/server/algo/RayVisibilityInterest.class
 aoi/server/Obstacles$Rect.class
 aoi/server/algo/PathDistanceInterest.class
 aoi/server/algo/NeighborInterest.class
-aoi/server/ServerMain.class
 aoi/server/Entity.class
+aoi/server/ServerMain.class
 aoi/server/algo/AllInterest.class
 aoi/server/DistanceInterest.class
 aoi/server/bench/BenchMain$Stats.class
@@ -16,7 +16,7 @@ aoi/server/bench/AlgorithmRegistry.class
 aoi/server/algo/HexagonalInterest.class
 aoi/server/algo/TileVisibilityInterest.class
 aoi/server/World.class
-aoi/server/bench/BenchMain.class
 aoi/server/InterestManager.class
+aoi/server/bench/BenchMain.class
 aoi/server/GameServer$SpectatorConn.class
 aoi/server/algo/TileDistanceInterest.class

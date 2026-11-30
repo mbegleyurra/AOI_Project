@@ -12,8 +12,8 @@ aoi/server/TileDistanceInterestTest.class
 aoi/server/ObstacleCollisionTest.class
 aoi/server/HexagonalInterestTest.class
 aoi/server/TileVisibilityInterestTest.class
-aoi/server/AllInterestTest.class
 aoi/server/ObstacleMessageTest.class
+aoi/server/AllInterestTest.class
 aoi/server/InterestManagerContractTest.class
 aoi/server/RayVisibilityInterestTest.class
 aoi/server/RayVisibilityInterestTest$Block.class

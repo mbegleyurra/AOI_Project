@@ -12,7 +12,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/** Network side of the client, free of any UI so it can also be used by the headless probe. */
+// Network side of the client, free of any UI so it can also be used by the headless probe.
+// Autocloseable so it can close the two background schedulers as well
 public final class Connection implements AutoCloseable {
     public record Snapshot(int tick, int[] ids, float[] xs, float[] ys) {
     }
@@ -22,11 +23,12 @@ public final class Connection implements AutoCloseable {
      * client receive times include the SIMULATED delay when one is set. Called on the reader thread.
      */
     public interface NetListener {
-        /** One PING/PONG exchange: t0 client send, t1 server receive, t2 server send, t3 client receive. */
+        // NTP type of synchronization so that if the two computers' clocks don't align, then the times the client sends information back and forth 
+        // used to measure the round-trip time 
         default void onPong(long t0, long t1, long t2, long t3) {
         }
 
-        /** A REVEAL, delivered once the SNAPSHOT it precedes has been fully read (the client can draw it then). */
+        // Called when the server sends the client information about the other entities within its radius and ray 
         default void onReveal(Protocol.Reveal reveal, long receivedMicros) {
         }
     }
@@ -49,39 +51,44 @@ public final class Connection implements AutoCloseable {
     public final float worldH;
     public final float radius;
 
+    // Initiating the connection
     public Connection(String host, int port) throws IOException {
+        // socket for connection
         socket = new Socket(host, port);
+        // reduces latency by not waiting for large packages
         socket.setTcpNoDelay(true);
+        // Input and output for data 
         in = new DataInputStream(socket.getInputStream());
         out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
+        // reads in what type of message is being sent
         byte type = in.readByte();
+        //This ensures that the message was the handshake. 
         if (type != Protocol.WELCOME) {
             throw new IOException("expected WELCOME, got " + type);
         }
+        // Reads in information about the simulation and the client from the server
         clientId = in.readInt();
         worldW = in.readFloat();
         worldH = in.readFloat();
         radius = in.readFloat();
     }
 
-    /** Obstacle rectangles (x,y,w,h per obstacle, world units) from OBSTACLE_RECTS, or null if none was sent. */
+    // Obstacle rectangles (x,y,w,h per obstacle, world units) from OBSTACLE_RECTS, or null if none was sent
     public float[] rects() {
         return rects;
     }
 
-    /** Latest {tick, serverEpochMicros} from a TIMESTAMP message, or null if timestamps were not requested/sent. */
+    // Latest {tick, serverEpochMicros} from a TIMESTAMP message, or null if timestamps were not requested/sent.
     public long[] lastTimestamp() {
         return lastTimestamp;
     }
+
 
     public void setNetListener(NetListener l) {
         this.netListener = l;
     }
 
-    /**
-     * SIMULATED extra latency, for experiments only: outgoing PING/INPUT are held ms before sending and every
-     * receive time is reported ms later, i.e. ms added in EACH direction. Off by default.
-     */
+    // Simulated delays for when testing 
     public synchronized void setSimulatedDelayMs(long ms) {
         simDelayMicros = Math.max(0, ms) * 1000;
         if (ms > 0 && simQueue == null) {
@@ -92,18 +99,17 @@ public final class Connection implements AutoCloseable {
             });
         }
     }
-
     public long simulatedDelayMs() {
         return simDelayMicros / 1000;
     }
 
-    /** Opts in to REVEAL messages. Old servers ignore the byte. */
+    // Opts in to REVEAL messages. Old servers ignore the byte
     public synchronized void requestReveals() throws IOException {
         out.writeByte(Protocol.REQUEST_REVEALS);
         out.flush();
     }
 
-    /** Sends one PING stamped now (with a simulated delay the stamp is taken now, the bytes leave later). */
+    // This ping is used for RTT values. 
     public void sendPing() throws IOException {
         long t0 = Protocol.monoEpochMicros();
         sendLater(() -> {
@@ -114,8 +120,9 @@ public final class Connection implements AutoCloseable {
         });
     }
 
-    /** Sends a PING every intervalMs on a daemon thread until the connection closes. */
+    // Sends a PING every intervalMs on a daemon thread until the connection closes.
     public synchronized void startPinging(long intervalMs) {
+        // Stops other pinging so there is only one pinger
         if (pinger != null) {
             return;
         }
@@ -133,10 +140,12 @@ public final class Connection implements AutoCloseable {
         }, 0, intervalMs, TimeUnit.MILLISECONDS);
     }
 
+    // Allows send later to throw an IO exception
     private interface IoAction {
         void run() throws IOException;
     }
 
+    // Sends the information later for simulated delays. Used for testing
     private void sendLater(IoAction a) throws IOException {
         long d = simDelayMicros;
         if (d <= 0 || simQueue == null) {
@@ -152,17 +161,18 @@ public final class Connection implements AutoCloseable {
         }, d, TimeUnit.MICROSECONDS);
     }
 
+    // Returns the value of the simulated delay
     private long receivedNow() {
         return Protocol.monoEpochMicros() + simDelayMicros;
     }
 
-    /** Opts in to server timestamps (one TIMESTAMP message before each SNAPSHOT). Old servers ignore it. */
+    // Has the server write the timestamps with the snapshots it sends
     public synchronized void requestTimestamps() throws IOException {
         out.writeByte(Protocol.REQUEST_TIMESTAMPS);
         out.flush();
     }
 
-    /** Blocks reading snapshots until the connection closes. */
+    // Reading messages from the server loop
     public void readLoop(Consumer<Snapshot> onSnapshot) {
         Protocol.Reveal pendingReveal = null;
         try {
@@ -217,6 +227,7 @@ public final class Connection implements AutoCloseable {
         }
     }
 
+    // Sends out movement information
     public void sendInput(float dx, float dy) throws IOException {
         sendLater(() -> {
             synchronized (this) {
@@ -228,6 +239,7 @@ public final class Connection implements AutoCloseable {
         });
     }
 
+    // closes conneciton
     @Override
     public void close() throws IOException {
         if (pinger != null) {

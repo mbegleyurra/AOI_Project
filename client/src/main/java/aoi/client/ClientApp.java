@@ -17,11 +17,13 @@ import java.util.Set;
 
 /** Top-down JavaFX view. WASD moves your avatar (green); what the server sends you is red. */
 public final class ClientApp extends Application {
+    // Size of square view
     private static final double VIEW = 800;
 
     private volatile Connection.Snapshot latest;
     private final Set<KeyCode> keys = EnumSet.noneOf(KeyCode.class);
 
+    // Creates GUI
     @Override
     public void start(Stage stage) throws IOException {
         var params = getParameters().getRaw();
@@ -38,6 +40,7 @@ public final class ClientApp extends Application {
         Scene scene = new Scene(new StackPane(canvas));
         scene.setOnKeyPressed(e -> keys.add(e.getCode()));
         scene.setOnKeyReleased(e -> keys.remove(e.getCode()));
+
 
         new AnimationTimer() {
             private float lastDx;
@@ -72,6 +75,7 @@ public final class ClientApp extends Application {
         stage.show();
     }
 
+    // Drawing the world
     private void draw(GraphicsContext g, Connection conn) {
         g.setFill(Color.web("#10131a"));
         g.fillRect(0, 0, VIEW, VIEW);
