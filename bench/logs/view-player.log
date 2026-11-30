@@ -1,0 +1,11 @@
+player id=301 server radius=150.0 view radius=150.0 world=1000.0x1000.0 net-delay-ms=0 warmup-ticks=20 los=true
+player snapshots=72001 spectator snapshots=72001 warmed up=true preknown=6 lost before known=14 unresolved pending=0
+label,metric,count,mean,median,p95,max
+view,new_entity_delay_ms,26096,0.327,0.000,0.145,392.439
+view,new_entity_delay_ticks,26096,0.000,0.000,0.000,0.000
+view,preknown_count,6,NaN,NaN,NaN,NaN
+view,lost_before_known_count,14,NaN,NaN,NaN,NaN
+view,snapshot_skew_ms,71980,-0.153,-0.072,0.144,713.993
+view,snapshot_interval_ms,71980,50.000,49.995,52.014,3116.527
+view,snapshot_latency_ms,72001,0.991,0.146,1.025,1798.705
+wrote /tmp/latency-view-probe.csv

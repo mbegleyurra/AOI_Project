@@ -1,0 +1,43 @@
+== host: --algo=ray port 7790 (spectator 7791), Ctrl+C to stop
+Server listening on 0.0.0.0:7790, algorithm rayVisibility(r=150.0)
+  players connect with: --host 10.0.2.15 --port 7790   (eth0)
+  over the internet: forward TCP 7790 (and 7791 for spectator/view tools) on your router to this machine and give players your public IP
+Spectator port 7791 (full unfiltered world)
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+client 301 connected
+spectator connected
+clients=1 spectators=1 entities=301  sent/s: entities=202 bytes=2541
+clients=1 spectators=1 entities=301  sent/s: entities=306 bytes=3852
+clients=1 spectators=1 entities=301  sent/s: entities=309 bytes=3888
+clients=1 spectators=1 entities=301  sent/s: entities=331 bytes=4152
+clients=1 spectators=1 entities=301  sent/s: entities=248 bytes=3156
+clients=1 spectators=1 entities=301  sent/s: entities=188 bytes=2436
+clients=1 spectators=1 entities=301  sent/s: entities=351 bytes=4392
+clients=1 spectators=1 entities=301  sent/s: entities=454 bytes=5628
+clients=1 spectators=1 entities=301  sent/s: entities=339 bytes=4248
+clients=1 spectators=1 entities=301  sent/s: entities=212 bytes=2724
+clients=1 spectators=1 entities=301  sent/s: entities=242 bytes=3084
+clients=1 spectators=1 entities=301  sent/s: entities=337 bytes=4224
+clients=1 spectators=1 entities=301  sent/s: entities=283 bytes=3576
+clients=1 spectators=1 entities=301  sent/s: entities=301 bytes=3792
+clients=1 spectators=1 entities=301  sent/s: entities=249 bytes=3168
+clients=1 spectators=1 entities=301  sent/s: entities=344 bytes=4308
+clients=1 spectators=1 entities=301  sent/s: entities=302 bytes=3804
+clients=1 spectators=1 entities=301  sent/s: entities=392 bytes=4884
+clients=1 spectators=1 entities=301  sent/s: entities=354 bytes=4428
+clients=1 spectators=1 entities=301  sent/s: entities=185 bytes=2400
+clients=1 spectators=1 entities=301  sent/s: entities=285 bytes=3600
+clients=1 spectators=1 entities=301  sent/s: entities=342 bytes=4284
+spectator disconnected
+client 301 disconnected
+clients=0 spectators=0 entities=300  sent/s: entities=151 bytes=1920
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
+clients=0 spectators=0 entities=300  sent/s: entities=0 bytes=0
